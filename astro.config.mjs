@@ -40,7 +40,7 @@ export default defineConfig({
 			// when the Tailwind class `transition-all` is used
 			containers: ["main", "#toc"],
 			smoothScrolling: true,
-			cache: !import.meta.env.DEV, // 开发模式禁用缓存，生产环境启用
+			cache: true,
 			preload: true,
 			accessibility: true,
 			updateHead: true,
@@ -49,10 +49,29 @@ export default defineConfig({
 		}),
 		icon({
 			include: {
-				"preprocess: vitePreprocess(),": ["*"],
-				"fa6-brands": ["*"],
-				"fa6-regular": ["*"],
-				"fa6-solid": ["*"],
+				"material-symbols": [
+					"notes-rounded",
+					"schedule-outline-rounded",
+					"chevron-left-rounded",
+					"chevron-right-rounded",
+					"copyright-outline-rounded",
+					"calendar-today-outline-rounded",
+					"edit-calendar-outline-rounded",
+					"book-2-outline-rounded",
+					"tag-rounded",
+					"keyboard-arrow-up-rounded",
+					"more-horiz",
+					"home-outline-rounded",
+					"palette-outline",
+					"menu-rounded",
+					"wb-sunny-outline-rounded",
+					"dark-mode-outline-rounded",
+					"radio-button-partial-outline",
+					"search",
+				],
+				"fa6-brands": ["creative-commons", "github"],
+				"fa6-regular": ["address-card"],
+				"fa6-solid": ["arrow-up-right-from-square", "chevron-right", "arrow-rotate-left"],
 			},
 		}),
 		expressiveCode({
@@ -99,7 +118,7 @@ export default defineConfig({
 				showCopyToClipboardButton: false,
 			}
 		}),
-        svelte(),
+		svelte(),
 		sitemap(),
 	],
 	markdown: {
@@ -155,7 +174,15 @@ export default defineConfig({
 	},
 	vite: {
 		build: {
+			minify: 'terser',
 			rollupOptions: {
+				output: {
+					compact: true,
+					manualChunks: {
+						vendor: ['astro', 'astro:content'],
+						svelte: ['svelte'],
+					}
+				},
 				onwarn(warning, warn) {
 					// temporarily suppress this warning
 					if (
@@ -168,5 +195,14 @@ export default defineConfig({
 				},
 			},
 		},
+		// 增量构建优化
+		server: {
+			watch: {
+				ignored: [
+					'**/node_modules/**',
+					'**/.git/**',
+				]
+			}
+		}
 	},
 });
